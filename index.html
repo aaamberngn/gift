@@ -2,534 +2,582 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Secret Lover ♡</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>LangNote Pro - Đồng bộ Google Drive</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
     }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: "Courier New", Courier, monospace;
-      background-color: #f8e8ec;
-      background-image:
-        linear-gradient(45deg, #f3d6de 25%, transparent 25%),
-        linear-gradient(-45deg, #f3d6de 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #f3d6de 75%),
-        linear-gradient(-45deg, transparent 75%, #f3d6de 75%);
-      background-size: 24px 24px;
-      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-
-    /* --- 1. PHONG BÌ MÀU HỒNG --- */
-    .envelope-wrapper {
-      position: relative;
-      cursor: pointer;
-      animation: floatEnvelope 2s ease-in-out infinite;
-    }
-
-    @keyframes floatEnvelope {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    .envelope {
-      position: relative;
-      width: 280px;
-      height: 185px;
-      background: #f8a5c2;
-      border-radius: 8px;
-      box-shadow: 0 12px 28px rgba(214, 51, 108, 0.25);
-      overflow: hidden;
-    }
-
-    .flap,
-    .pocket,
-    .letter-preview,
-    .seal,
-    .hint-text {
-      pointer-events: none;
-    }
-
-    .flap {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 0;
-      border-left: 140px solid transparent;
-      border-right: 140px solid transparent;
-      border-top: 105px solid #f78fb3;
-      transform-origin: top;
-      transition: transform 0.6s ease;
-      z-index: 4;
-    }
-
-    .pocket {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 0;
-      height: 0;
-      border-left: 140px solid #fab1cb;
-      border-right: 140px solid #fab1cb;
-      border-bottom: 95px solid #f596b8;
-      border-top: 90px solid transparent;
-      z-index: 3;
-    }
-
-    .letter-preview {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      bottom: 12px;
-      height: 145px;
-      background: #fff;
-      border-radius: 4px;
-      z-index: 2;
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: #d6336c;
-      font-weight: bold;
-      font-size: 14px;
-      transition: transform 0.6s ease;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-
-    .seal {
-      position: absolute;
-      top: 82px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 36px;
-      height: 36px;
-      background: #e63956;
-      color: #fff;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      z-index: 5;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-      transition: opacity 0.3s ease;
-    }
-
-    .hint-text {
-      text-align: center;
-      margin-top: 14px;
-      color: #b5446e;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .envelope-wrapper.open {
-      animation: none;
-    }
-
-    .envelope-wrapper.open .flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    .envelope-wrapper.open .letter-preview {
-      transform: translateY(-60px);
-    }
-
-    .envelope-wrapper.open .seal {
-      opacity: 0;
-    }
-
-    /* --- 2. CỬA SỔ LÁ THƯ CHÍNH (ĐÃ SỬA CHỖ 1) --- */
-    .window {
-      display: none;
-      width: 340px;
-      max-width: 92vw;
-      background: #fff7f9;
-      border: 2px solid #d99bb0;
-      box-shadow: 4px 4px 0 rgba(217, 155, 176, 0.45);
+    header h1 { font-size: 16px; margin: 0; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
       border-radius: 8px;
-      position: relative;
-      z-index: 10;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-
-    .title-bar {
-      background: #f4b8cb;
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 57px);
+    }
+    aside {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+    }
+    main {
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    .toggle-hl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tree-lang { font-weight: 700; font-size: 13px; margin: 12px 0 6px; color: #111827; }
+    .tree-book { font-weight: 600; font-size: 12px; margin: 6px 0 4px 8px; color: #374151; }
+    .tree-item {
       padding: 6px 10px;
+      margin: 2px 0 2px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #d99bb0;
-      font-size: 12px;
-      font-weight: bold;
-      color: #6b3b4c;
     }
-
-    .win-btns {
-      display: flex;
-      gap: 4px;
+    .tree-item:hover { background: #f3f4f6; }
+    .tree-item.active { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
+    .badge {
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
     }
-
-    .win-btn {
-      width: 14px;
-      height: 14px;
-      border: 1.5px solid #6b3b4c;
-      background: #fff7f9;
-      font-size: 10px;
-      line-height: 10px;
-      text-align: center;
-      color: #6b3b4c;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-
-    .content {
-      padding: 20px 18px 24px;
-      text-align: center;
-      position: relative;
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
     }
-
-    .hearts-top {
-      color: #e2557d;
-      font-size: 13px;
-      letter-spacing: 4px;
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       margin-bottom: 10px;
     }
-
-    .question {
-      font-size: 16px;
-      font-weight: bold;
-      color: #5c3a46;
-      margin: 0 0 14px;
-    }
-
-    #capyCanvas {
-      display: block;
-      width: 240px;
-      height: 180px;
-      margin: 0 auto 18px;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      border-radius: 6px;
-      background: #e2f7fa;
-    }
-
-    .btn-row {
+    .toolbar {
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
-      gap: 14px;
-      min-height: 40px;
+      margin-bottom: 8px;
     }
-
-    button {
-      font-family: inherit;
-      font-weight: bold;
-      font-size: 13px;
-      padding: 7px 18px;
-      border: 2px solid #6b3b4c;
-      border-radius: 4px;
+    .hl-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
       cursor: pointer;
-      box-shadow: 2px 2px 0 #6b3b4c;
     }
-
-    button:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 #6b3b4c;
+    .hl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
     }
-
-    #yesBtn {
-      background: #ffb3c6;
-      color: #4a1f2d;
+    .hl-item {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-
-    #noBtn {
-      display: inline-block;
-      visibility: visible;
-      opacity: 1;
-      background: #f1e6ea;
-      color: #6b3b4c;
-      transition: transform 0.08s ease;
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
     }
-
-    .accepted-msg {
-      display: none;
-      padding-top: 24px;
-      color: #5c3a46;
-    }
-
-    .accepted-msg h2 {
-      margin: 0 0 10px;
-      font-size: 18px;
-      color: #d6336c;
-    }
-
-    .accepted-msg p {
-      margin: 0;
-      line-height: 1.6;
-      font-size: 14px;
-    }
-
-    .floating-heart {
+    .modal-backdrop {
       position: fixed;
-      bottom: -20px;
-      color: #ff4d88;
-      pointer-events: none;
-      animation: floatUp 3s linear forwards;
-      z-index: 100;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-105vh) scale(1.4); opacity: 0; }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); max-height: 260px; }
+      .split, .row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
-  <!-- 1. Phong bì hồng -->
-  <div class="envelope-wrapper" id="envelopeBox" role="button" tabindex="0">
-    <div class="envelope">
-      <div class="flap"></div>
-      <div class="letter-preview">Tap to open ♡</div>
-      <div class="pocket"></div>
-      <div class="seal">♥</div>
+  <header>
+    <div>
+      <h1>LangNote Pro</h1>
+      <span id="syncStatus" class="status">Chưa kết nối Drive</span>
     </div>
-    <div class="hint-text">From Amber for you ♡</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn" onclick="openSettings()">⚙️ Drive</button>
+      <button class="btn" onclick="syncFromDrive()">🔄 Đồng bộ</button>
+      <button class="btn btn-primary" onclick="createNewNote()">+ Bài học mới</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Tìm bài học, từ khóa, highlight..." oninput="renderSidebar()" />
+        <label class="toggle-hl">
+          <input type="checkbox" id="onlyHighlightToggle" onchange="renderSidebar(); renderEditor();" />
+          Chỉ hiện phần đã Highlight
+        </label>
+      </div>
+      <div id="sidebarTree"></div>
+    </aside>
+
+    <main id="mainContent"></main>
   </div>
 
-  <!-- 2. Cửa sổ lá thư -->
-  <div class="window" id="letterWindow">
-    <div class="title-bar">
-      <span>Secret Lover</span>
-      <div class="win-btns">
-        <span class="win-btn">_</span>
-        <span class="win-btn">□</span>
-        <span class="win-btn">×</span>
-      </div>
-    </div>
-
-    <div class="content" id="cardContent">
-      <div class="hearts-top">♥ ♥ ♥</div>
-      <p class="question">Buy me a Porsche?♡</p>
-      <canvas id="capyCanvas" width="48" height="36" aria-label="Capybara"></canvas>
-      <div class="btn-row">
-        <button id="yesBtn" type="button">YES</button>
-        <button id="noBtn" type="button">NO</button>
-      </div>
-    </div>
-
-    <div class="content accepted-msg" id="acceptedMsg">
-      <div class="hearts-top">♥ ♥ ♥ ♥ ♥</div>
-      <h2>Yay!! ♡</h2>
-      <p>
-        I hope you become super rich<br>
-        Not for you<br>
-        For us!
+  <!-- Cài đặt kết nối Google Drive -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Kết nối Google Drive (Apps Script)</h3>
+      <p style="font-size:13px; color:var(--muted);">
+        Dán URL ứng dụng web (`https://script.google.com/macros/s/.../exec`) để tự động lưu file ảnh/PDF vào Drive và đồng bộ giữa điện thoại & máy tính.
       </p>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="closeSettings()">Đóng</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Lưu kết nối</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const envelopeBox = document.getElementById("envelopeBox");
-    const letterWindow = document.getElementById("letterWindow");
-    const noBtn = document.getElementById("noBtn");
-    const yesBtn = document.getElementById("yesBtn");
-    const cardContent = document.getElementById("cardContent");
-    const acceptedMsg = document.getElementById("acceptedMsg");
+    const STORAGE_KEY = 'langnote_pro_notes_v2';
+    const SCRIPT_URL_KEY = 'langnote_script_url';
 
-    // 1. Mở phong bì (Đã sửa chỗ 2)
-    function openEnvelope() {
-      if (envelopeBox.classList.contains("open")) return;
-      envelopeBox.classList.add("open");
-      setTimeout(() => {
-        envelopeBox.style.display = "none";
-        letterWindow.style.display = "block";
-        noBtn.style.display = "inline-block";
-        noBtn.style.visibility = "visible";
-        noBtn.style.opacity = "1";
-      }, 650);
-    }
-
-    envelopeBox.addEventListener("click", openEnvelope);
-    envelopeBox.addEventListener("touchend", (e) => {
-      e.preventDefault();
-      openEnvelope();
-    });
-
-    // 2. Vẽ Capybara chuyển động nhấp nhô trong nước
-    const canvas = document.getElementById("capyCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const palette = {
-      ".": null,
-      "g": "#4fa336",
-      "o": "#ff7b1c",
-      "h": "#ffb347",
-      "d": "#633c22",
-      "b": "#ad764e",
-      "l": "#c48d63",
-      "s": "#3b2314",
-      "p": "#f7a8be",
-      "r": "#6d737b",
-      "k": "#474c52",
-      "w": "#15c4db",
-      "~": "#8cf0f7"
-    };
-
-    const bgRows = [
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "...rrrrrr.................................rrrr..",
-      "..rrkkkkrr...............................rrkkrr.",
-      ".rrkkkkkkkr.............................rrkkkkkkr",
-      "rkkkkkkkkkkr...........................rrkkkkkkkr",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwoohwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoohwwww",
-      "wwwwwwwoooowwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoooowww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwoohwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwooowwwwwwwwwwwwwwwwwwwwwwwwwwwwwoohwwwwoohw",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwooowwwwwoow",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    let notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
+      {
+        id: 'sample_1',
+        language: 'Tiếng Anh',
+        book: 'Business Correspondence in English',
+        chapter: 'Firm Offers & Quotations',
+        originalText: 'Firm offers may be expressed in such sentences or expressions as:\n- We offer firm for reply by Friday...\n- This offer holds good until...',
+        translatedText: 'Các chào hàng chắc chắn (có ràng buộc) thường được diễn đạt theo văn phong thương mại như:\n- Chúng tôi xin gửi báo giá cố định, có hiệu lực nếu Quý công ty phản hồi trước thứ Sáu...\n- Báo giá này giữ nguyên hiệu lực cho đến ngày...',
+        userNote: 'Lưu ý: dùng "offer firm" khi đã chốt được giá vận chuyển và thời gian giao hàng cố định.',
+        highlights: [
+          { text: 'Firm offers may be expressed in such sentences or expressions as', color: '#fef08a' }
+        ],
+        fileUrl: '',
+        fileName: ''
+      }
     ];
 
-    const capyHead = [
-      "........................gg......................",
-      ".......................gooh.....................",
-      "......................dooooh....................",
-      "......................dooooh....................",
-      ".......................doood....................",
-      "..................dd...dlbbld...dd..............",
-      ".................dbbd.lbbbbbl..dbbd.............",
-      ".................dbbbbbbbbbbbbbbbbd.............",
-      ".................dbbbbbbbbbbbbbbbbd.............",
-      "................dbbbbbbbbbbbbbbbbbbd............",
-      "...............dbbbbbbbbbbbbbbbbbbbbd...........",
-      "..............dbbbbbsbbbbbbbbbbbsbbbbd..........",
-      ".............dbbbbbbsbbbbbbbbbbbsbbbbbd.........",
-      "............dbbbbbpbbbsbbbbbbbsbbpbbbbd........",
-      "...........dbbbbbpbbbbbbbbsssssbbbbpbbbbd.......",
-      "...........dbbbbbbbbbbbbbbsbbbsbbbbbbbbbd.......",
-      "..........dbbbbbbbbbbbbbbbsssssbbbbbbbbbbd......",
-      "..........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd......",
-      "...........dbbbbbbbbbbbbbbbbbbbbbbbbbbbdd.......",
-      "............dbbbbbbbbbbbbbbbbbbbbbbbbbdd........",
-      "..............dbbbbbbbbbbbbbbbbbbbbbdd..........",
-      "................ddddbbbbbbbbbbbbdddd............"
-    ];
+    let activeId = notes[0]?.id || null;
 
-    const waterFront = [
-      "~~~~~~~~wwwwwwww~~~~~~~~~~~~~~~~wwwwwwww~~~~~~~~",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwwwwwwwwwww~~~~wwwwwwwwwwwwwwww~~~~wwwwwwwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-      "wwww~~~~wwwwwwwwwwwwwwww~~~~wwwwwwwwwwww~~~~wwww",
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
-    ];
-
-    function drawGrid(rows, offsetY = 0, maxY = 36) {
-      rows.forEach((row, y) => {
-        const py = y + offsetY;
-        if (py < 0 || py >= maxY) return;
-        for (let x = 0; x < row.length; x++) {
-          const color = palette[row[x]];
-          if (color) {
-            ctx.fillStyle = color;
-            ctx.fillRect(x, py, 1, 1);
-          }
-        }
-      });
+    function getScriptUrl() {
+      return localStorage.getItem(SCRIPT_URL_KEY) || '';
     }
 
-    let frame = 0;
-    function renderCapy() {
-      ctx.clearRect(0, 0, 48, 36);
-      const bob = frame % 2;
-      drawGrid(bgRows, 0, 36);
-      drawGrid(capyHead, 5 + bob, 31);
-      drawGrid(waterFront, 30, 36);
-      frame++;
+    function setStatus(msg) {
+      document.getElementById('syncStatus').textContent = msg;
     }
 
-    renderCapy();
-    setInterval(renderCapy, 450);
-
-    // 3. Nút NO chạy trốn (Đã sửa chỗ 3) & Nút YES hiện lời nhắn
-    function dodgeButton() {
-      const pad = 24;
-      const btnWidth = noBtn.offsetWidth || 70;
-      const btnHeight = noBtn.offsetHeight || 38;
-
-      const maxX = Math.max(pad, window.innerWidth - btnWidth - pad);
-      const maxY = Math.max(pad, window.innerHeight - btnHeight - pad);
-
-      const rangeX = Math.max(1, maxX - pad);
-      const rangeY = Math.max(1, maxY - pad);
-
-      const randomX = Math.floor(Math.random() * rangeX) + pad;
-      const randomY = Math.floor(Math.random() * rangeY) + pad;
-
-      noBtn.style.display = "inline-block";
-      noBtn.style.visibility = "visible";
-      noBtn.style.opacity = "1";
-      noBtn.style.position = "fixed";
-      noBtn.style.left = `${randomX}px`;
-      noBtn.style.top = `${randomY}px`;
-      noBtn.style.zIndex = "50";
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
     }
 
-    noBtn.addEventListener("mouseenter", dodgeButton);
-    noBtn.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      dodgeButton();
-    }, { passive: false });
+    function openSettings() {
+      document.getElementById('scriptUrlInput').value = getScriptUrl();
+      document.getElementById('settingsModal').classList.add('open');
+    }
 
-    yesBtn.addEventListener("click", () => {
-      noBtn.style.display = "none";
-      cardContent.style.display = "none";
-      acceptedMsg.style.display = "block";
-      launchHearts();
-    });
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
 
-    function launchHearts() {
-      for (let i = 0; i < 28; i++) {
-        setTimeout(() => {
-          const heart = document.createElement("div");
-          heart.className = "floating-heart";
-          heart.textContent = "♥";
-          heart.style.left = Math.random() * 100 + "vw";
-          heart.style.fontSize = (14 + Math.random() * 16) + "px";
-          document.body.appendChild(heart);
-          setTimeout(() => heart.remove(), 3000);
-        }, i * 90);
+    function saveSettings() {
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(SCRIPT_URL_KEY, url);
+      closeSettings();
+      if (url) {
+        setStatus('Đã lưu URL — đang đồng bộ...');
+        syncFromDrive();
+      } else {
+        setStatus('Chưa kết nối Drive (chạy offline)');
       }
     }
+
+    async function syncFromDrive() {
+      const url = getScriptUrl();
+      if (!url) {
+        setStatus('Chưa nhập URL Apps Script');
+        return;
+      }
+      setStatus('Đang tải dữ liệu từ Drive...');
+      try {
+        const res = await fetch(url + '?action=getAll');
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.notes) && data.notes.length > 0) {
+          notes = data.notes;
+          saveLocal();
+          if (!notes.find(n => n.id === activeId)) activeId = notes[0].id;
+          renderSidebar();
+          renderEditor();
+          setStatus('Đã đồng bộ từ Drive (' + notes.length + ' bài)');
+        } else {
+          setStatus('Drive đang trống — sẵn sàng lưu mới');
+        }
+      } catch (e) {
+        setStatus('Lỗi đồng bộ Drive');
+      }
+    }
+
+    async function pushNoteToDrive(note) {
+      const url = getScriptUrl();
+      if (!url) {
+        setStatus('Đã lưu cục bộ (chưa gắn Drive)');
+        return;
+      }
+      setStatus('Đang lưu lên Google Drive...');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveNote', note })
+        });
+        setStatus('Đã đồng bộ lên Google Drive');
+      } catch (e) {
+        setStatus('Lỗi gửi lên Drive — đã lưu tạm trên máy');
+      }
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+
+      const url = getScriptUrl();
+      if (!url) {
+        alert('Hãy bấm nút "⚙️ Drive" và dán URL Apps Script để tải file lên Google Drive.');
+        return;
+      }
+
+      setStatus('Đang tải "' + file.name + '" lên Drive...');
+      const reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadFile',
+              language: note.language,
+              book: note.book,
+              fileName: file.name,
+              mimeType: file.type,
+              base64: reader.result
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'ok') {
+            note.fileUrl = data.fileUrl;
+            note.fileName = data.fileName;
+            saveLocal();
+            await pushNoteToDrive(note);
+            renderEditor();
+            setStatus('Đã lưu vào ' + data.folderPath);
+          } else {
+            setStatus('Lỗi tải file: ' + (data.message || ''));
+          }
+        } catch (err) {
+          setStatus('Không thể tải file lên Drive');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function createNewNote() {
+      const id = 'note_' + Date.now();
+      const newNote = {
+        id,
+        language: 'Tiếng Anh',
+        book: 'Business Correspondence in English',
+        chapter: 'Bài học mới',
+        originalText: '',
+        translatedText: '',
+        userNote: '',
+        highlights: [],
+        fileUrl: '',
+        fileName: ''
+      };
+      notes.unshift(newNote);
+      activeId = id;
+      saveLocal();
+      renderSidebar();
+      renderEditor();
+    }
+
+    function updateField(field, value) {
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+      note[field] = value;
+      saveLocal();
+      renderSidebar();
+    }
+
+    function addHighlight(color) {
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+      const sel = window.getSelection().toString().trim();
+      const text = sel || prompt('Nhập câu hoặc cụm từ cần lưu Highlight:');
+      if (!text) return;
+      note.highlights = note.highlights || [];
+      note.highlights.push({ text, color });
+      saveLocal();
+      pushNoteToDrive(note);
+      renderSidebar();
+      renderEditor();
+    }
+
+    function removeHighlight(idx) {
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+      note.highlights.splice(idx, 1);
+      saveLocal();
+      pushNoteToDrive(note);
+      renderSidebar();
+      renderEditor();
+    }
+
+    function renderSidebar() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const onlyHl = document.getElementById('onlyHighlightToggle').checked;
+      const container = document.getElementById('sidebarTree');
+
+      const filtered = notes.filter(n => {
+        const hlText = (n.highlights || []).map(h => h.text).join(' ').toLowerCase();
+        if (onlyHl) {
+          if (!n.highlights || n.highlights.length === 0) return false;
+          return !q || hlText.includes(q);
+        }
+        if (!q) return true;
+        return (
+          (n.language + ' ' + n.book + ' ' + n.chapter + ' ' + n.originalText + ' ' + n.translatedText + ' ' + n.userNote + ' ' + hlText)
+            .toLowerCase()
+            .includes(q)
+        );
+      });
+
+      const tree = {};
+      filtered.forEach(n => {
+        const lang = n.language || 'Chưa phân loại';
+        const book = n.book || 'Tài liệu chung';
+        if (!tree[lang]) tree[lang] = {};
+        if (!tree[lang][book]) tree[lang][book] = [];
+        tree[lang][book].push(n);
+      });
+
+      let html = '';
+      Object.keys(tree).forEach(lang => {
+        html += `<div class="tree-lang">📁 ${lang}</div>`;
+        Object.keys(tree[lang]).forEach(book => {
+          html += `<div class="tree-book">📘 ${book}</div>`;
+          tree[lang][book].forEach(n => {
+            const hlCount = (n.highlights || []).length;
+            const activeCls = n.id === activeId ? 'active' : '';
+            html += `
+              <div class="tree-item ${activeCls}" onclick="selectNote('${n.id}')">
+                <span>${n.chapter || 'Bài học'}</span>
+                ${hlCount ? `<span class="badge">${hlCount}</span>` : ''}
+              </div>
+            `;
+          });
+        });
+      });
+
+      container.innerHTML = html || '<div style="font-size:13px; color:#6b7280; padding:8px;">Không tìm thấy bài học phù hợp.</div>';
+    }
+
+    function selectNote(id) {
+      activeId = id;
+      renderSidebar();
+      renderEditor();
+    }
+
+    function renderEditor() {
+      const main = document.getElementById('mainContent');
+      const note = notes.find(n => n.id === activeId);
+      const onlyHl = document.getElementById('onlyHighlightToggle').checked;
+
+      if (!note) {
+        main.innerHTML = '<div class="card">Bấm <strong>+ Bài học mới</strong> để bắt đầu.</div>';
+        return;
+      }
+
+      if (onlyHl) {
+        const hlHtml = (note.highlights || []).map((h, i) => `
+          <div class="hl-item" style="background:${h.color};">
+            <span>${h.text}</span>
+            <button class="btn" style="padding:2px 6px;" onclick="removeHighlight(${i})">✕</button>
+          </div>
+        `).join('');
+        main.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0; font-size:18px;">${note.chapter} — Chỉ phần đã Highlight</h2>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">${note.language} / ${note.book}</div>
+            <div class="hl-list">${hlHtml || '<em>Bài học này chưa có đoạn highlight nào.</em>'}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const hlListHtml = (note.highlights || []).map((h, i) => `
+        <div class="hl-item" style="background:${h.color};">
+          <span>${h.text}</span>
+          <button class="btn" style="padding:2px 6px;" onclick="removeHighlight(${i})">✕</button>
+        </div>
+      `).join('');
+
+      main.innerHTML = `
+        <div class="card">
+          <div class="row">
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Ngôn ngữ</label>
+              <input type="text" value="${note.language || ''}" onchange="updateField('language', this.value)" />
+            </div>
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Sách / Tài liệu</label>
+              <input type="text" value="${note.book || ''}" onchange="updateField('book', this.value)" />
+            </div>
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Mục lục / Bài học</label>
+              <input type="text" value="${note.chapter || ''}" onchange="updateField('chapter', this.value)" />
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="btn btn-primary" style="cursor:pointer;">
+              📷 Chụp ảnh / Tải PDF lên Drive
+              <input type="file" accept="image/*,.pdf" capture="environment" style="display:none;" onchange="handleFileUpload(event)" />
+            </label>
+            <button class="btn" onclick="pushNoteToDrive(notes.find(n => n.id === activeId))">☁️ Lưu lên Drive</button>
+            ${note.fileUrl ? `<a class="btn" href="${note.fileUrl}" target="_blank">📎 Mở file: ${note.fileName || 'Xem Drive'}</a>` : ''}
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <h3 style="margin-top:0; font-size:14px;">📄 Tài liệu gốc & Dịch văn phong công sở</h3>
+            <label style="font-size:12px; color:var(--muted);">Nội dung gốc</label>
+            <textarea oninput="updateField('originalText', this.value)">${note.originalText || ''}</textarea>
+            <label style="font-size:12px; color:var(--muted); display:block; margin-top:10px;">Bản dịch (văn phong đi làm)</label>
+            <textarea oninput="updateField('translatedText', this.value)">${note.translatedText || ''}</textarea>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0; font-size:14px;">✍️ Vở ghi chép cá nhân & Highlight</h3>
+            <div class="toolbar">
+              <span style="font-size:12px; color:var(--muted);">Bôi đen chữ rồi chọn màu:</span>
+              <span class="hl-dot" style="background:#fef08a;" title="Vàng" onclick="addHighlight('#fef08a')"></span>
+              <span class="hl-dot" style="background:#bbf7d0;" title="Xanh lá" onclick="addHighlight('#bbf7d0')"></span>
+              <span class="hl-dot" style="background:#bfdbfe;" title="Xanh dương" onclick="addHighlight('#bfdbfe')"></span>
+              <span class="hl-dot" style="background:#fbcfe8;" title="Hồng" onclick="addHighlight('#fbcfe8')"></span>
+              <span class="hl-dot" style="background:#fed7aa;" title="Cam" onclick="addHighlight('#fed7aa')"></span>
+            </div>
+            <textarea placeholder="Ghi chú của bạn..." oninput="updateField('userNote', this.value)">${note.userNote || ''}</textarea>
+            <div style="font-size:12px; font-weight:600; margin-top:12px;">📌 Các đoạn đã Highlight (tự ghi nhớ)</div>
+            <div class="hl-list">${hlListHtml || '<span style="font-size:12px; color:#6b7280;">Chưa có highlight nào.</span>'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (getScriptUrl()) {
+      setStatus('Đã kết nối Drive');
+    }
+    renderSidebar();
+    renderEditor();
   </script>
 </body>
 </html>
