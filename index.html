@@ -1,583 +1,503 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>LangNote Pro - Đồng bộ Google Drive</title>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    header h1 { font-size: 16px; margin: 0; }
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      min-height: calc(100vh - 57px);
-    }
-    aside {
-      background: var(--card);
-      border-right: 1px solid var(--border);
-      padding: 12px;
-      overflow-y: auto;
-    }
-    main {
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .search-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    input[type="text"], input[type="url"], textarea, select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
-    .toggle-hl {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tree-lang { font-weight: 700; font-size: 13px; margin: 12px 0 6px; color: #111827; }
-    .tree-book { font-weight: 600; font-size: 12px; margin: 6px 0 4px 8px; color: #374151; }
-    .tree-item {
-      padding: 6px 10px;
-      margin: 2px 0 2px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .tree-item:hover { background: #f3f4f6; }
-    .tree-item.active { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
-    .badge {
-      background: #fef08a;
-      color: #854d0e;
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 99px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .hl-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.15);
-      cursor: pointer;
-    }
-    .hl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .hl-item {
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      margin-left: 8px;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 12px;
-      padding: 18px;
-      width: 100%;
-      max-width: 480px;
-    }
-    @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; }
-      aside { border-right: none; border-bottom: 1px solid var(--border); max-height: 260px; }
-      .split, .row { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangNote - Sổ ôn ngoại ngữ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..600&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{
+  --paper:#f7f2e8;
+  --dot:#d7cdbb;
+  --card:#fffdf7;
+  --ink:#2f2a24;
+  --muted:#736a5e;
+  --line:#d8cebe;
+  --ac:#5d8270;       /* xanh sage */
+  --ac-dark:#466656;
+  --terra:#c97a63;    /* cam đất */
+  --mustard:#e6b85c;  /* vàng mù tạt */
+  --washi-1:rgba(218, 232, 219, .78);
+  --washi-2:rgba(246, 226, 206, .78);
+  --washi-3:rgba(218, 230, 240, .78);
+  --shadow:3px 3px 0 rgba(74, 62, 46, .08);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font:15px/1.65 "Mali",system-ui,sans-serif;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:radial-gradient(var(--dot) 1.15px, transparent 1.15px);
+  background-size:20px 20px;
+}
+
+/* Header dạng thanh mục lục sổ tay */
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(255,253,247,.95);
+  backdrop-filter:blur(6px);
+  border-bottom:2px dashed var(--line);
+  box-shadow:0 3px 12px rgba(47,42,36,.05);
+  padding:10px 14px 8px;
+}
+
+.row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:5px 0;
+}
+
+.brand{
+  font-weight:700;
+  font-size:18px;
+  letter-spacing:.3px;
+  color:var(--ac-dark);
+  background:linear-gradient(180deg, transparent 58%, rgba(230,184,92,.45) 58%);
+  padding:0 6px;
+  margin-right:4px;
+}
+
+/* Nút & ô nhập dạng vẽ tay gọn gàng */
+button,select,input,textarea{
+  font:inherit;
+  color:var(--ink);
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:10px;
+  padding:5px 11px;
+  transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+}
+
+button{
+  cursor:pointer;
+  box-shadow:1.5px 1.5px 0 rgba(74,62,46,.1);
+}
+button:hover{
+  border-color:var(--ac);
+  transform:translateY(-1px);
+  box-shadow:2px 2.5px 0 rgba(74,62,46,.14);
+}
+button:active{
+  transform:translateY(1px);
+  box-shadow:0 0 0 transparent;
+}
+
+button.on,.pri{
+  background:var(--ac);
+  color:#fffdf7;
+  border-color:var(--ac-dark);
+}
+button.on:hover,.pri:hover{
+  background:var(--ac-dark);
+}
+
+select{
+  max-width:46vw;
+  background-color:#fffcf5;
+}
+input[type="search"]{
+  border-style:dashed;
+  background:#fffcf5;
+}
+input[type="search"]:focus,select:focus{
+  outline:none;
+  border-color:var(--ac);
+  border-style:solid;
+  box-shadow:0 0 0 3px rgba(93,130,112,.16);
+}
+
+/* Tab phân trang kiểu Index Divider / Washi Tape */
+#tabs{
+  gap:6px;
+  margin-top:6px;
+}
+#tabs button{
+  border-radius:10px 10px 4px 4px;
+  border-bottom:2px solid var(--line);
+  font-size:14px;
+  font-weight:500;
+  background:#f5efe2;
+  padding:4px 12px;
+  box-shadow:none;
+}
+#tabs button.on{
+  background:var(--ac);
+  color:#fffdf7;
+  border-color:var(--ac-dark);
+  font-weight:600;
+  transform:translateY(-2px);
+  box-shadow:2px 2px 0 rgba(70,102,86,.2);
+}
+
+main{
+  padding:18px 14px 40px;
+  max-width:1320px;
+  margin:auto;
+}
+
+.grid{
+  display:grid;
+  gap:18px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
+}
+
+/* Khung trang giấy có miếng băng dính washi tape */
+.box{
+  position:relative;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:16px 16px 14px;
+  box-shadow:var(--shadow);
+}
+.grid .box::before{
+  content:"";
+  position:absolute;
+  top:-9px;
+  left:50%;
+  transform:translateX(-50%) rotate(-1.5deg);
+  width:74px;
+  height:16px;
+  background:var(--washi-1);
+  border-left:1px dashed rgba(0,0,0,.08);
+  border-right:1px dashed rgba(0,0,0,.08);
+  border-radius:2px;
+  pointer-events:none;
+}
+.grid .box:nth-child(2n)::before{
+  background:var(--washi-2);
+  transform:translateX(-50%) rotate(1.8deg);
+}
+.grid .box:nth-child(3n)::before{
+  background:var(--washi-3);
+  transform:translateX(-50%) rotate(-1deg);
+}
+
+.box h3{
+  margin:0 0 10px;
+  font-size:16px;
+  font-weight:700;
+  color:var(--ac-dark);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-bottom:1.5px dashed var(--line);
+  padding-bottom:6px;
+}
+.box h3::before{
+  content:"✦";
+  color:var(--terra);
+  font-size:13px;
+}
+
+/* Thanh chọn bút highlight */
+.hl-bar{
+  background:#fffdf7;
+  border:1.5px dashed var(--line);
+  box-shadow:none;
+  margin-bottom:16px;
+  padding:9px 14px;
+}
+.hl-bar button{
+  border-radius:999px;
+  font-size:13.5px;
+  padding:4px 12px;
+  border-color:rgba(47,42,36,.15);
+}
+
+/* Vùng soạn thảo kiểu giấy kẻ ngang nhẹ */
+.ed{
+  min-height:220px;
+  outline:0;
+  overflow-wrap:anywhere;
+  font-family:"Lora",Georgia,"Noto Serif KR",serif;
+  font-size:16px;
+  line-height:28px;
+  padding:8px 10px;
+  margin-top:8px;
+  border-radius:8px;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(216,206,190,.45) 28px
+  );
+  background-position:0 4px;
+}
+.ed:focus{
+  box-shadow:0 0 0 2px var(--ac);
+  background-color:#fffef9;
+}
+
+mark{
+  color:#2f2a24;
+  border-radius:4px;
+  padding:1px 3px;
+}
+
+/* File label nhỏ gọn */
+label.file-btn, .box label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13.5px;
+  color:var(--muted);
+  cursor:pointer;
+}
+input[type="file"]{
+  font-size:12.5px;
+  border-style:dashed;
+  padding:3px 6px;
+}
+
+/* Bảng từ vựng & ngữ pháp kiểu sổ theo dõi */
+.tw{
+  overflow-x:auto;
+  border-radius:12px;
+  border:1.5px solid var(--line);
+  box-shadow:var(--shadow);
+  background:var(--card);
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:850px;
+  background:var(--card);
+}
+th{
+  background:#f1eadb;
+  color:var(--ac-dark);
+  font-weight:700;
+  font-size:14px;
+  border-bottom:2px solid var(--line);
+  border-right:1px dashed var(--line);
+  padding:8px 9px;
+  text-align:left;
+}
+td{
+  border-bottom:1px dashed var(--line);
+  border-right:1px dashed #e7dfd0;
+  padding:7px 9px;
+  text-align:left;
+  vertical-align:top;
+  font-family:"Lora",Georgia,serif;
+  font-size:14.5px;
+}
+tr:hover td{
+  background:#fbf7ee;
+}
+td a{
+  color:var(--ac-dark);
+  text-decoration:none;
+  font-family:"Mali",sans-serif;
+  font-size:13px;
+  font-weight:600;
+  border-bottom:1px dashed var(--ac);
+}
+td a:hover{color:var(--terra);border-color:var(--terra)}
+
+/* Flashcard kiểu Index Card */
+.flash{
+  min-height:250px;
+  max-width:560px;
+  margin:14px auto;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  font-family:"Lora",Georgia,serif;
+  font-size:26px;
+  line-height:1.5;
+  cursor:pointer;
+  white-space:pre-line;
+  background-color:#fffdf7;
+  background-image:
+    linear-gradient(to bottom, transparent 42px, rgba(201,122,99,.45) 42px, rgba(201,122,99,.45) 44px, transparent 44px),
+    repeating-linear-gradient(to bottom, transparent, transparent 27px, rgba(160,185,205,.3) 28px);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  box-shadow:5px 5px 0 rgba(74,62,46,.1);
+  padding:28px;
+}
+.flash:hover{
+  transform:translateY(-2px);
+}
+
+/* Hộp thoại Cài đặt */
+dialog{
+  background:var(--card);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-radius:14px;
+  box-shadow:6px 6px 0 rgba(47,42,36,.15);
+  width:min(460px,94vw);
+  padding:18px 20px;
+}
+dialog::backdrop{
+  background:rgba(47,42,36,.35);
+  backdrop-filter:blur(2px);
+}
+dialog b{
+  display:block;
+  font-size:17px;
+  color:var(--ac-dark);
+  border-bottom:1.5px dashed var(--line);
+  padding-bottom:6px;
+  margin-bottom:10px;
+}
+dialog input{
+  width:100%;
+  margin:4px 0 10px;
+}
+</style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>LangNote Pro</h1>
-      <span id="syncStatus" class="status">Chưa kết nối Drive</span>
-    </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="btn" onclick="openSettings()">⚙️ Drive</button>
-      <button class="btn" onclick="syncFromDrive()">🔄 Đồng bộ</button>
-      <button class="btn btn-primary" onclick="createNewNote()">+ Bài học mới</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside>
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Tìm bài học, từ khóa, highlight..." oninput="renderSidebar()" />
-        <label class="toggle-hl">
-          <input type="checkbox" id="onlyHighlightToggle" onchange="renderSidebar(); renderEditor();" />
-          Chỉ hiện phần đã Highlight
-        </label>
-      </div>
-      <div id="sidebarTree"></div>
-    </aside>
-
-    <main id="mainContent"></main>
+<header>
+  <div class="row">
+    <span class="brand">LangNote</span>
+    <select id="lang"></select>
+    <select id="book"></select>
+    <select id="les"></select>
+    <button onclick="add()">+ Thêm</button>
+    <button onclick="ren()">Đổi tên bài</button>
+    <button onclick="delLes()">Xóa bài</button>
   </div>
-
-  <!-- Cài đặt kết nối Google Drive -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal">
-      <h3 style="margin-top:0;">Kết nối Google Drive (Apps Script)</h3>
-      <p style="font-size:13px; color:var(--muted);">
-        Dán URL ứng dụng web (`https://script.google.com/macros/s/.../exec`) để tự động lưu file ảnh/PDF vào Drive và đồng bộ giữa điện thoại & máy tính.
-      </p>
-      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button class="btn" onclick="closeSettings()">Đóng</button>
-        <button class="btn btn-primary" onclick="saveSettings()">Lưu kết nối</button>
-      </div>
-    </div>
+  <div class="row" id="tabs"></div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Tìm trong toàn bộ thư viện..." style="flex:1">
+    <button onclick="drive()" id="dbtn">Kết nối Drive</button>
+    <button onclick="settings()">Cài đặt</button>
   </div>
-
-  <script>
-    const STORAGE_KEY = 'langnote_pro_notes_v2';
-    const SCRIPT_URL_KEY = 'langnote_script_url';
-
-    let notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
-      {
-        id: 'sample_1',
-        language: 'Tiếng Anh',
-        book: 'Business Correspondence in English',
-        chapter: 'Firm Offers & Quotations',
-        originalText: 'Firm offers may be expressed in such sentences or expressions as:\n- We offer firm for reply by Friday...\n- This offer holds good until...',
-        translatedText: 'Các chào hàng chắc chắn (có ràng buộc) thường được diễn đạt theo văn phong thương mại như:\n- Chúng tôi xin gửi báo giá cố định, có hiệu lực nếu Quý công ty phản hồi trước thứ Sáu...\n- Báo giá này giữ nguyên hiệu lực cho đến ngày...',
-        userNote: 'Lưu ý: dùng "offer firm" khi đã chốt được giá vận chuyển và thời gian giao hàng cố định.',
-        highlights: [
-          { text: 'Firm offers may be expressed in such sentences or expressions as', color: '#fef08a' }
-        ],
-        fileUrl: '',
-        fileName: ''
-      }
-    ];
-
-    let activeId = notes[0]?.id || null;
-
-    function getScriptUrl() {
-      return localStorage.getItem(SCRIPT_URL_KEY) || '';
-    }
-
-    function setStatus(msg) {
-      document.getElementById('syncStatus').textContent = msg;
-    }
-
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-    }
-
-    function openSettings() {
-      document.getElementById('scriptUrlInput').value = getScriptUrl();
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function saveSettings() {
-      const url = document.getElementById('scriptUrlInput').value.trim();
-      localStorage.setItem(SCRIPT_URL_KEY, url);
-      closeSettings();
-      if (url) {
-        setStatus('Đã lưu URL — đang đồng bộ...');
-        syncFromDrive();
-      } else {
-        setStatus('Chưa kết nối Drive (chạy offline)');
-      }
-    }
-
-    async function syncFromDrive() {
-      const url = getScriptUrl();
-      if (!url) {
-        setStatus('Chưa nhập URL Apps Script');
-        return;
-      }
-      setStatus('Đang tải dữ liệu từ Drive...');
-      try {
-        const res = await fetch(url + '?action=getAll');
-        const data = await res.json();
-        if (data.status === 'ok' && Array.isArray(data.notes) && data.notes.length > 0) {
-          notes = data.notes;
-          saveLocal();
-          if (!notes.find(n => n.id === activeId)) activeId = notes[0].id;
-          renderSidebar();
-          renderEditor();
-          setStatus('Đã đồng bộ từ Drive (' + notes.length + ' bài)');
-        } else {
-          setStatus('Drive đang trống — sẵn sàng lưu mới');
-        }
-      } catch (e) {
-        setStatus('Lỗi đồng bộ Drive');
-      }
-    }
-
-    async function pushNoteToDrive(note) {
-      const url = getScriptUrl();
-      if (!url) {
-        setStatus('Đã lưu cục bộ (chưa gắn Drive)');
-        return;
-      }
-      setStatus('Đang lưu lên Google Drive...');
-      try {
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveNote', note })
-        });
-        setStatus('Đã đồng bộ lên Google Drive');
-      } catch (e) {
-        setStatus('Lỗi gửi lên Drive — đã lưu tạm trên máy');
-      }
-    }
-
-    async function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const note = notes.find(n => n.id === activeId);
-      if (!note) return;
-
-      const url = getScriptUrl();
-      if (!url) {
-        alert('Hãy bấm nút "⚙️ Drive" và dán URL Apps Script để tải file lên Google Drive.');
-        return;
-      }
-
-      setStatus('Đang tải "' + file.name + '" lên Drive...');
-      const reader = new FileReader();
-      reader.onload = async function () {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'uploadFile',
-              language: note.language,
-              book: note.book,
-              fileName: file.name,
-              mimeType: file.type,
-              base64: reader.result
-            })
-          });
-          const data = await res.json();
-          if (data.status === 'ok') {
-            note.fileUrl = data.fileUrl;
-            note.fileName = data.fileName;
-            saveLocal();
-            await pushNoteToDrive(note);
-            renderEditor();
-            setStatus('Đã lưu vào ' + data.folderPath);
-          } else {
-            setStatus('Lỗi tải file: ' + (data.message || ''));
-          }
-        } catch (err) {
-          setStatus('Không thể tải file lên Drive');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function createNewNote() {
-      const id = 'note_' + Date.now();
-      const newNote = {
-        id,
-        language: 'Tiếng Anh',
-        book: 'Business Correspondence in English',
-        chapter: 'Bài học mới',
-        originalText: '',
-        translatedText: '',
-        userNote: '',
-        highlights: [],
-        fileUrl: '',
-        fileName: ''
-      };
-      notes.unshift(newNote);
-      activeId = id;
-      saveLocal();
-      renderSidebar();
-      renderEditor();
-    }
-
-    function updateField(field, value) {
-      const note = notes.find(n => n.id === activeId);
-      if (!note) return;
-      note[field] = value;
-      saveLocal();
-      renderSidebar();
-    }
-
-    function addHighlight(color) {
-      const note = notes.find(n => n.id === activeId);
-      if (!note) return;
-      const sel = window.getSelection().toString().trim();
-      const text = sel || prompt('Nhập câu hoặc cụm từ cần lưu Highlight:');
-      if (!text) return;
-      note.highlights = note.highlights || [];
-      note.highlights.push({ text, color });
-      saveLocal();
-      pushNoteToDrive(note);
-      renderSidebar();
-      renderEditor();
-    }
-
-    function removeHighlight(idx) {
-      const note = notes.find(n => n.id === activeId);
-      if (!note) return;
-      note.highlights.splice(idx, 1);
-      saveLocal();
-      pushNoteToDrive(note);
-      renderSidebar();
-      renderEditor();
-    }
-
-    function renderSidebar() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const onlyHl = document.getElementById('onlyHighlightToggle').checked;
-      const container = document.getElementById('sidebarTree');
-
-      const filtered = notes.filter(n => {
-        const hlText = (n.highlights || []).map(h => h.text).join(' ').toLowerCase();
-        if (onlyHl) {
-          if (!n.highlights || n.highlights.length === 0) return false;
-          return !q || hlText.includes(q);
-        }
-        if (!q) return true;
-        return (
-          (n.language + ' ' + n.book + ' ' + n.chapter + ' ' + n.originalText + ' ' + n.translatedText + ' ' + n.userNote + ' ' + hlText)
-            .toLowerCase()
-            .includes(q)
-        );
-      });
-
-      const tree = {};
-      filtered.forEach(n => {
-        const lang = n.language || 'Chưa phân loại';
-        const book = n.book || 'Tài liệu chung';
-        if (!tree[lang]) tree[lang] = {};
-        if (!tree[lang][book]) tree[lang][book] = [];
-        tree[lang][book].push(n);
-      });
-
-      let html = '';
-      Object.keys(tree).forEach(lang => {
-        html += `<div class="tree-lang">📁 ${lang}</div>`;
-        Object.keys(tree[lang]).forEach(book => {
-          html += `<div class="tree-book">📘 ${book}</div>`;
-          tree[lang][book].forEach(n => {
-            const hlCount = (n.highlights || []).length;
-            const activeCls = n.id === activeId ? 'active' : '';
-            html += `
-              <div class="tree-item ${activeCls}" onclick="selectNote('${n.id}')">
-                <span>${n.chapter || 'Bài học'}</span>
-                ${hlCount ? `<span class="badge">${hlCount}</span>` : ''}
-              </div>
-            `;
-          });
-        });
-      });
-
-      container.innerHTML = html || '<div style="font-size:13px; color:#6b7280; padding:8px;">Không tìm thấy bài học phù hợp.</div>';
-    }
-
-    function selectNote(id) {
-      activeId = id;
-      renderSidebar();
-      renderEditor();
-    }
-
-    function renderEditor() {
-      const main = document.getElementById('mainContent');
-      const note = notes.find(n => n.id === activeId);
-      const onlyHl = document.getElementById('onlyHighlightToggle').checked;
-
-      if (!note) {
-        main.innerHTML = '<div class="card">Bấm <strong>+ Bài học mới</strong> để bắt đầu.</div>';
-        return;
-      }
-
-      if (onlyHl) {
-        const hlHtml = (note.highlights || []).map((h, i) => `
-          <div class="hl-item" style="background:${h.color};">
-            <span>${h.text}</span>
-            <button class="btn" style="padding:2px 6px;" onclick="removeHighlight(${i})">✕</button>
-          </div>
-        `).join('');
-        main.innerHTML = `
-          <div class="card">
-            <h2 style="margin-top:0; font-size:18px;">${note.chapter} — Chỉ phần đã Highlight</h2>
-            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">${note.language} / ${note.book}</div>
-            <div class="hl-list">${hlHtml || '<em>Bài học này chưa có đoạn highlight nào.</em>'}</div>
-          </div>
-        `;
-        return;
-      }
-
-      const hlListHtml = (note.highlights || []).map((h, i) => `
-        <div class="hl-item" style="background:${h.color};">
-          <span>${h.text}</span>
-          <button class="btn" style="padding:2px 6px;" onclick="removeHighlight(${i})">✕</button>
-        </div>
-      `).join('');
-
-      main.innerHTML = `
-        <div class="card">
-          <div class="row">
-            <div>
-              <label style="font-size:12px; color:var(--muted);">Ngôn ngữ</label>
-              <input type="text" value="${note.language || ''}" onchange="updateField('language', this.value)" />
-            </div>
-            <div>
-              <label style="font-size:12px; color:var(--muted);">Sách / Tài liệu</label>
-              <input type="text" value="${note.book || ''}" onchange="updateField('book', this.value)" />
-            </div>
-            <div>
-              <label style="font-size:12px; color:var(--muted);">Mục lục / Bài học</label>
-              <input type="text" value="${note.chapter || ''}" onchange="updateField('chapter', this.value)" />
-            </div>
-          </div>
-
-          <div class="toolbar">
-            <label class="btn btn-primary" style="cursor:pointer;">
-              📷 Chụp ảnh / Tải PDF lên Drive
-              <input type="file" accept="image/*,.pdf" capture="environment" style="display:none;" onchange="handleFileUpload(event)" />
-            </label>
-            <button class="btn" onclick="pushNoteToDrive(notes.find(n => n.id === activeId))">☁️ Lưu lên Drive</button>
-            ${note.fileUrl ? `<a class="btn" href="${note.fileUrl}" target="_blank">📎 Mở file: ${note.fileName || 'Xem Drive'}</a>` : ''}
-          </div>
-        </div>
-
-        <div class="split">
-          <div class="card">
-            <h3 style="margin-top:0; font-size:14px;">📄 Tài liệu gốc & Dịch văn phong công sở</h3>
-            <label style="font-size:12px; color:var(--muted);">Nội dung gốc</label>
-            <textarea oninput="updateField('originalText', this.value)">${note.originalText || ''}</textarea>
-            <label style="font-size:12px; color:var(--muted); display:block; margin-top:10px;">Bản dịch (văn phong đi làm)</label>
-            <textarea oninput="updateField('translatedText', this.value)">${note.translatedText || ''}</textarea>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-top:0; font-size:14px;">✍️ Vở ghi chép cá nhân & Highlight</h3>
-            <div class="toolbar">
-              <span style="font-size:12px; color:var(--muted);">Bôi đen chữ rồi chọn màu:</span>
-              <span class="hl-dot" style="background:#fef08a;" title="Vàng" onclick="addHighlight('#fef08a')"></span>
-              <span class="hl-dot" style="background:#bbf7d0;" title="Xanh lá" onclick="addHighlight('#bbf7d0')"></span>
-              <span class="hl-dot" style="background:#bfdbfe;" title="Xanh dương" onclick="addHighlight('#bfdbfe')"></span>
-              <span class="hl-dot" style="background:#fbcfe8;" title="Hồng" onclick="addHighlight('#fbcfe8')"></span>
-              <span class="hl-dot" style="background:#fed7aa;" title="Cam" onclick="addHighlight('#fed7aa')"></span>
-            </div>
-            <textarea placeholder="Ghi chú của bạn..." oninput="updateField('userNote', this.value)">${note.userNote || ''}</textarea>
-            <div style="font-size:12px; font-weight:600; margin-top:12px;">📌 Các đoạn đã Highlight (tự ghi nhớ)</div>
-            <div class="hl-list">${hlListHtml || '<span style="font-size:12px; color:#6b7280;">Chưa có highlight nào.</span>'}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    if (getScriptUrl()) {
-      setStatus('Đã kết nối Drive');
-    }
-    renderSidebar();
-    renderEditor();
-  </script>
+</header>
+<main id="main"></main>
+<dialog id="dlg">
+  <b>Cài đặt (chỉ lưu trên thiết bị này)</b>
+  <p>
+    Gemini API key<input id="key" type="password">
+    Model<input id="model">
+    Google OAuth Client ID<input id="cid">
+  </p>
+  <div class="row">
+    <button class="pri" onclick="saveSet()">Lưu</button>
+    <button onclick="backup()">Tải bản sao lưu</button>
+    <label>Khôi phục <input type="file" accept=".json" onchange="restore(this)"></label>
+  </div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=h=>{const d=new DOMParser().parseFromString(h||'','text/html');d.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))e.removeAttribute(a.name)}));return d.body.innerHTML};
+const fresh=()=>({updated:0,synced:0,cats:[{n:'Từ mới',c:'#bbf7d0',t:'vocab'},{n:'Cấu trúc',c:'#fef08a',t:'gram'},{n:'Ví dụ',c:'#bae6fd',t:'note'},{n:'Cần chú ý',c:'#fecaca',t:'note'}],
+ lessons:['Tiếng Anh','Tiếng Hàn','Tiếng Trung'].map(l=>({id:uid(),lang:l,book:'Sổ đầu tiên',name:'Bài 1',src:'',note:'',tr:'',sum:'',files:[]})),hl:[],vocab:[],gram:[]});
+let db;try{db=JSON.parse(localStorage.ln2)}catch{} db=db||fresh();
+let cur=db.lessons[0].id,tab='song',token='',timer,deck=[],di=0,flip=false;
+const L=()=>db.lessons.find(x=>x.id===cur)||db.lessons[0];
+function store(){try{localStorage.ln2=JSON.stringify(db)}catch{alert('Bộ nhớ trình duyệt đã đầy, hãy tải bản sao lưu.')}}
+function save(){db.updated=Date.now();store();clearTimeout(timer);if(token)timer=setTimeout(push,2500)}
+const TABS={doc:'Tài liệu',song:'Song song',note:'Vở ghi',sum:'Tổng hợp',vocab:'Vocabulary',gram:'Grammar',test:'Bài tập'};
+function heads(){const l=L();const uq=a=>[...new Set(a)];
+ const fill=(id,arr,v)=>$(id).innerHTML=arr.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+ fill('lang',uq(db.lessons.map(x=>x.lang)).map(x=>[x,x]),l.lang);
+ fill('book',uq(db.lessons.filter(x=>x.lang===l.lang).map(x=>x.book)).map(x=>[x,x]),l.book);
+ fill('les',db.lessons.filter(x=>x.lang===l.lang&&x.book===l.book).map(x=>[x.id,x.name]),l.id);
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
+function go(t){tab=t;$('q').value='';render()}
+const ed=(f,title,extra='')=>`<section class="box"><h3>${title}</h3>${extra}<div class="ed" contenteditable data-f="${f}">${clean(L()[f])}</div></section>`;
+function render(){heads();const l=L(),m=$('main');
+ if(['doc','song','note','sum'].includes(tab)){
+  const bar=`<div class="box hl-bar row">Highlight: ${db.cats.map((c,i)=>`<button style="background:${c.c};color:#2f2a24" onmousedown="event.preventDefault()" onclick="mark(${i})">${esc(c.n)}</button>`).join('')}<button onmousedown="event.preventDefault()" onclick="unmark()">Bỏ tô</button><button onclick="newCat()">+ Màu</button></div>`;
+  const src=ed('src','Tài liệu gốc',`<div class="row"><label>Tải ảnh/PDF <input type="file" accept="image/*,application/pdf" onchange="upload(this,'src')"></label></div>${l.files.map(f=>`<a href="${esc(f.url)}" target="_blank">${esc(f.name)}</a><br>`).join('')}`);
+  const note=ed('note','Vở ghi chép',`<div class="row"><label>Quét ảnh vở <input type="file" accept="image/*,application/pdf" onchange="upload(this,'note')"></label></div>`);
+  const tr=ed('tr','Đối chứng (bản dịch, chú giải)',`<button onclick="translate()">Dịch tự nhiên bằng Gemini</button>`);
+  const sum=ed('sum','Tổng hợp nội dung chính',db.hl.filter(h=>h.les===l.id).map(h=>`<div><mark style="background:${db.cats[h.cat].c}">${esc(h.text)}</mark> <button onclick="delHl('${h.id}')">×</button></div>`).join(''));
+  m.innerHTML=bar+`<div class="grid">${{doc:src,song:src+tr+note+sum,note,sum}[tab]}</div>`;
+ }else if(tab==='vocab')vocab();else if(tab==='gram')gram();else test()}
+const COL=[['word','Từ vựng'],['pos','Từ loại'],['ipa','Phiên âm'],['mean','Nghĩa'],['syn','Đồng nghĩa'],['ant','Trái nghĩa'],['ex','Đặt câu']];
+const GC=[['s','Cấu trúc'],['mean','Nghĩa, cách dùng'],['ex','Ví dụ']];
+const mine=k=>db[k].filter(x=>x.lang===L().lang);
+const dict=w=>L().lang==='Tiếng Anh'?'https://dictionary.cambridge.org/vi/dictionary/english/'+encodeURIComponent(w):L().lang==='Tiếng Hàn'?'https://korean.dict.naver.com/kovidict/#/search?query='+encodeURIComponent(w):L().lang==='Tiếng Trung'?'https://www.mdbg.net/chinese/dictionary?wdqb='+encodeURIComponent(w):'https://www.google.com/search?q='+encodeURIComponent(w+' dictionary');
+function table(k,cols){return `<div class="tw"><table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${mine(k).map(r=>`<tr>${cols.map(c=>`<td contenteditable data-k="${k}" data-id="${r.id}" data-c="${c[0]}">${esc(r[c[0]])}</td>`).join('')}<td>${k==='vocab'?`<a target="_blank" href="${dict(r.word)}">Tra</a> `:''}<button onclick="delRow('${k}','${r.id}')">×</button></td></tr>`).join('')}</table></div>`}
+function vocab(){$('main').innerHTML=`<div class="row"><button onclick="addRow('vocab')">+ Từ</button><button class="pri" onclick="enrich('vocab')">Gemini điền và kiểm tra</button><button onclick="cards()">Flashcard</button><button onclick="excel()">Xuất Excel</button></div><p style="color:var(--muted);font-size:13.5px;margin:6px 0 12px">Kết quả của AI có thể sai, bấm “Tra” để đối chiếu từ điển.</p>${table('vocab',COL)}`}
+function gram(){$('main').innerHTML=`<div class="row" style="margin-bottom:12px"><button onclick="addRow('gram')">+ Cấu trúc</button><button class="pri" onclick="enrich('gram')">Gemini giải thích ô trống</button><button onclick="excel()">Xuất Excel</button></div>${table('gram',GC)}`}
+function addRow(k,word=''){db[k].push({id:uid(),lang:L().lang,les:cur,[k==='vocab'?'word':'s']:word});save();render()}
+function delRow(k,id){db[k]=db[k].filter(x=>x.id!==id);save();render()}
+function excel(){const wb=XLSX.utils.book_new();for(const [k,c,n] of [['vocab',COL,'Vocabulary'],['gram',GC,'Grammar']])XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([c.map(x=>x[1]),...mine(k).map(r=>c.map(x=>r[x[0]]||''))]),n);XLSX.writeFile(wb,'langnote-'+L().lang+'.xlsx')}
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function cards(){deck=shuf(mine('vocab').filter(v=>v.word));if(!deck.length)return alert('Chưa có từ vựng.');di=0;flip=false;card()}
+function card(){const v=deck[di];$('main').innerHTML=`<div class="box flash" onclick="flip=!flip;card()">${esc(flip?[v.ipa,v.mean||'(chưa có nghĩa)',v.ex].filter(Boolean).join('\n'):v.word)}</div><div class="row" style="justify-content:center"><button onclick="step(-1)">Trước</button><span style="color:var(--muted);padding:0 6px">${di+1}/${deck.length}</span><button onclick="step(1)">Tiếp</button><button onclick="render()">Đóng</button></div>`}
+function step(d){di=(di+d+deck.length)%deck.length;flip=false;card()}
+let qs=[];
+function test(){$('main').innerHTML=`<div class="row"><button class="pri" onclick="quiz()">Kiểm tra từ vựng và cấu trúc</button><button onclick="aiQuiz()">Gemini ra bài tập mới</button></div><div id="quiz"></div>`}
+function quiz(){const all=[...mine('vocab').map(v=>[v.word,v.mean]),...mine('gram').map(g=>[g.s,g.mean])].filter(x=>x[0]&&x[1]);if(all.length<4)return alert('Cần ít nhất 4 mục đã có nghĩa.');
+ show(shuf(all).slice(0,10).map(([q,a])=>{const o=shuf([a,...shuf([...new Set(all.map(x=>x[1]).filter(x=>x!==a))]).slice(0,3)]);return{q,o,a:o.indexOf(a)}}))}
+function show(list){qs=list;$('quiz').innerHTML=qs.map((x,i)=>`<div class="box" style="margin-top:10px"><b>${i+1}. ${esc(x.q)}</b><br>${x.o.map((o,j)=>`<label style="display:block;margin-top:4px"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}<i></i></div>`).join('')+'<div class="row" style="margin-top:12px"><button class="pri" onclick="grade()">Chấm điểm</button> <b id="score"></b></div>'}
+function grade(){let s=0;document.querySelectorAll('#quiz .box').forEach((b,i)=>{const c=b.querySelector('input:checked'),ok=c&&+c.value===qs[i].a;s+=ok?1:0;b.querySelector('i').textContent=ok?'Đúng':'Sai. Đáp án: '+qs[i].o[qs[i].a]});$('score').textContent=s+'/'+qs.length}
+async function aiQuiz(){const d=[...mine('gram').map(g=>g.s),...mine('vocab').map(v=>v.word)].slice(-30);if(!d.length)return alert('Chưa có nội dung.');
+ const r=await ai(`Ra 8 câu trắc nghiệm ${L().lang} từ: ${d.join('; ')}. Trả JSON: [{"q":"","o":["","","",""],"a":0}]`,null,true);if(r)show(JSON.parse(r))}
+function mark(i){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return alert('Hãy bôi đen đoạn chữ trước.');const r=s.getRangeAt(0),n=r.commonAncestorContainer,box=(n.nodeType===1?n:n.parentElement).closest('.ed');if(!box)return;
+ const text=s.toString().trim(),id=uid(),w=document.createTreeWalker(box,4),parts=[];let t;while(t=w.nextNode())if(r.intersectsNode(t))parts.push(t);
+ for(const p of parts){const x=document.createRange();x.setStart(p,p===r.startContainer?r.startOffset:0);x.setEnd(p,p===r.endContainer?r.endOffset:p.length);if(!x.toString().trim())continue;const k=document.createElement('mark');k.dataset.id=id;k.style.background=db.cats[i].c;x.surroundContents(k)}
+ s.removeAllRanges();L()[box.dataset.f]=box.innerHTML;db.hl.push({id,les:cur,cat:i,text});
+ const c=db.cats[i];if(c.t!=='note'){const key=c.t==='vocab'?'word':'s';if(!mine(c.t).some(x=>(x[key]||'').toLowerCase()===text.toLowerCase()))db[c.t].push({id:uid(),lang:L().lang,les:cur,[key]:text})}
+ save();render()}
+function delHl(id){const l=L();for(const f of['src','note','tr','sum']){const d=new DOMParser().parseFromString(l[f],'text/html');d.querySelectorAll(`mark[data-id="${id}"]`).forEach(m=>m.replaceWith(...m.childNodes));l[f]=d.body.innerHTML}db.hl=db.hl.filter(h=>h.id!==id);save();render()}
+function unmark(){const n=getSelection().anchorNode,m=n&&(n.nodeType===1?n:n.parentElement).closest('mark');m?delHl(m.dataset.id):alert('Chạm vào chỗ đang tô rồi bấm lại.')}
+function newCat(){const n=prompt('Tên mục highlight mới');if(!n)return;const c=prompt('Mã màu (ví dụ #e9d5ff)','#e9d5ff'),t=prompt('Gom vào đâu? vocab, gram hoặc note','note');db.cats.push({n,c:/^#[0-9a-f]{6}$/i.test(c)?c:'#e9d5ff',t:['vocab','gram'].includes(t)?t:'note'});save();render()}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.f){L()[d.f]=e.target.innerHTML;save()}else if(d.k){db[d.k].find(x=>x.id===d.id)[d.c]=e.target.innerText;save()}});
+document.addEventListener('paste',e=>{if(e.target.closest('[contenteditable]')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
+$('q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return render();const hit=[];
+ const txt=h=>new DOMParser().parseFromString(h||'','text/html').body.textContent;
+ const add=(where,s,les,t)=>{const i=s.toLowerCase().indexOf(q);if(i>=0)hit.push(`<div class="box" style="margin-bottom:10px"><button onclick="cur='${les}';go('${t}')">${esc(where)}</button> ${esc(s.slice(Math.max(0,i-60),i+120))}</div>`)};
+ db.lessons.forEach(l=>{const w=`${l.lang}, ${l.book}, ${l.name}`;add(w,w,l.id,'song');for(const f of['src','note','tr','sum'])add(w,txt(l[f]),l.id,'song')});
+ for(const [k,c] of [['vocab',COL],['gram',GC]])db[k].forEach(r=>add(r.lang+', '+(k==='vocab'?'từ vựng':'cấu trúc'),c.map(x=>r[x[0]]||'').join(' | '),db.lessons.some(l=>l.id===r.les)?r.les:(db.lessons.find(l=>l.lang===r.lang)||{}).id,k));
+ $('main').innerHTML=`<p>${hit.length} kết quả</p>`+hit.join('')};
+function add(){const l=L(),lang=prompt('Ngôn ngữ',l.lang);if(!lang)return;const book=prompt('Sách / tài liệu',l.book);if(!book)return;const name=prompt('Tên bài học','Bài mới');if(!name)return;cur=uid();db.lessons.push({id:cur,lang,book,name,src:'',note:'',tr:'',sum:'',files:[]});save();render()}
+function ren(){const n=prompt('Tên mới',L().name);if(n){L().name=n;save();render()}}
+function delLes(){if(db.lessons.length>1&&confirm('Xóa bài này? Từ vựng và cấu trúc đã gom vẫn được giữ.')){db.lessons=db.lessons.filter(x=>x.id!==cur);db.hl=db.hl.filter(h=>h.les!==cur);cur=db.lessons[0].id;save();render()}}
+$('lang').onchange=e=>{cur=db.lessons.find(x=>x.lang===e.target.value).id;render()};
+$('book').onchange=e=>{cur=db.lessons.find(x=>x.lang===L().lang&&x.book===e.target.value).id;render()};
+$('les').onchange=e=>{cur=e.target.value;render()};
+async function ai(prompt,file,json){if(!localStorage.gkey){settings();return}
+ document.body.style.cursor='wait';$('dbtn').textContent='Gemini đang xử lý...';
+ try{const parts=[{text:prompt}];if(file)parts.push({inline_data:{mime_type:file.type,data:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(file)})}});
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${localStorage.model||'gemini-flash-latest'}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.gkey},body:JSON.stringify({contents:[{parts}],...(json?{generationConfig:{responseMimeType:'application/json'}}:{})})});
+  const j=await res.json();if(!res.ok)throw Error(j.error?.message);return j.candidates[0].content.parts.map(p=>p.text||'').join('')}
+ catch(e){alert('Gemini lỗi: '+e.message)}finally{document.body.style.cursor='';$('dbtn').textContent=token?'Đã nối Drive':'Kết nối Drive'}}
+const toHtml=s=>esc(s).replace(/\n/g,'<br>');
+async function upload(input,f){const file=input.files[0],l=L();if(!file)return;if(file.size>14e6)return alert('File quá 14 MB, hãy tách nhỏ.');
+ if(token){try{const u=await up({name:file.name,parents:[await folder()]},file);l.files.push({name:file.name,url:u.webViewLink});save()}catch(e){alert('Chưa lưu được file lên Drive: '+e.message)}}
+ const t=await ai('Chép lại chính xác toàn bộ chữ trong tài liệu (kể cả chữ viết tay), giữ xuống dòng, chỗ không đọc được ghi [?]. Chỉ trả văn bản thuần.',file);if(t){l[f]+=`<div>${toHtml(t)}</div>`;save();render()}}
+async function translate(){const l=L(),s=new DOMParser().parseFromString(l.src.replace(/<br>|<\/(p|div|li)>/g,'$&\n'),'text/html').body.textContent;if(!s.trim())return alert('Tài liệu gốc đang trống.');const t=await ai('Dịch sang tiếng Việt theo văn phong công sở tự nhiên, không dịch từng chữ. Trả văn bản thuần:\n'+s);if(t){l.tr+=`<div>${toHtml(t)}</div>`;save();render()}}
+async function enrich(k){const key=k==='vocab'?'word':'s',cols=k==='vocab'?COL:GC,rows=mine(k).filter(r=>r[key]&&cols.some(c=>!r[c[0]])).slice(0,20);if(!rows.length)return alert('Không còn ô trống.');
+ const t=await ai(`Ngôn ngữ: ${L().lang}. Hoàn thiện các mục, nghĩa bằng tiếng Việt, phiên âm chuẩn (IPA, romaja hoặc pinyin), câu ví dụ bằng ngôn ngữ đang học. Nếu "${key}" sai chính tả, ghi cảnh báo trong "mean". Trả mảng JSON giữ nguyên id, các khóa: ${cols.map(c=>c[0])}. Dữ liệu: ${JSON.stringify(rows)}`,null,true);
+ if(!t)return;for(const n of JSON.parse(t)){const r=rows.find(x=>x.id===n.id);if(r)for(const c of cols)if(!r[c[0]])r[c[0]]=String(n[c[0]]??'')}save();render()}
+function settings(){$('key').value=localStorage.gkey||'';$('model').value=localStorage.model||'gemini-flash-latest';$('cid').value=localStorage.cid||'';$('dlg').showModal()}
+function saveSet(){localStorage.gkey=$('key').value.trim();localStorage.model=$('model').value.trim();localStorage.cid=$('cid').value.trim();$('dlg').close()}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)]));a.download='langnote-data.json';a.click()}
+async function restore(i){try{const d=JSON.parse(await i.files[0].text());if(!d.lessons?.length||!d.cats)throw 0;db=d;cur=d.lessons[0].id;save();render();$('dlg').close()}catch{alert('File sao lưu không hợp lệ.')}}
+async function api(url,o={}){const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+token,...o.headers}});if(r.status===401){token='';$('dbtn').textContent='Kết nối lại Drive'}if(!r.ok)throw Error('Drive '+r.status);return r}
+const find=async q=>(await(await api('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+encodeURIComponent(q+' and trashed=false'))).json()).files[0]?.id;
+async function folder(){return await find("name='LangNote' and mimeType='application/vnd.google-apps.folder'")||(await(await api('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'LangNote',mimeType:'application/vnd.google-apps.folder'})})).json()).id}
+async function up(meta,blob,id){const f=new FormData();f.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));f.append('file',blob);return(await api(`https://www.googleapis.com/upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart&fields=id,webViewLink`,{method:id?'PATCH':'POST',body:f})).json()}
+const dataId=()=>find("name='langnote-data.json'");
+async function remote(id){return(await api(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json()}
+async function push(){try{const id=await dataId();if(id){const r=await remote(id);if(r.updated>db.synced&&r.updated!==db.updated){if(confirm('Drive có bản mới từ thiết bị khác. OK: lấy bản Drive. Hủy: ghi đè bằng bản máy này.'))return pull(r)}}
+ db.synced=db.updated;await up(id?{}:{name:'langnote-data.json',parents:[await folder()]},new Blob([JSON.stringify(db)],{type:'application/json'}),id);store();$('dbtn').textContent='Đã lưu Drive'}catch(e){$('dbtn').textContent='Lưu Drive lỗi, bấm để thử lại'}}
+function pull(r){db=r;db.synced=r.updated;store();if(!db.lessons.some(x=>x.id===cur))cur=db.lessons[0].id;render()}
+function drive(){if(!localStorage.cid)return settings();if(!window.google)return alert('Chưa tải được thư viện Google.');
+ google.accounts.oauth2.initTokenClient({client_id:localStorage.cid,scope:'https://www.googleapis.com/drive.file',callback:async t=>{if(!t.access_token)return;token=t.access_token;
+  try{const id=await dataId();if(id){const r=await remote(id);const changed=db.updated>db.synced;if(r.updated>db.synced&&(!changed||confirm('Cả Drive và máy này đều có thay đổi. OK: lấy bản Drive. Hủy: giữ bản máy này.'))){pull(r);$('dbtn').textContent='Đã nối Drive';return}if(r.updated>db.synced)db.synced=r.updated}await push()}catch(e){alert(e.message)}}}).requestAccessToken()}
+render();
+</script>
 </body>
 </html>
